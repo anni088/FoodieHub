@@ -78,7 +78,6 @@ app.get("/", (req, res)=>{
 
 app.get("/resturants", asyncWrap(async (req, res)=>{
     let resturants = await Resturant.find({}).populate("reviews");
-    console.log(resturants)
     category = "all"
     rating = "all"
     res.render("resturants.ejs", {resturants, category, rating})
@@ -86,22 +85,17 @@ app.get("/resturants", asyncWrap(async (req, res)=>{
 
 app.get("/show/:id", asyncWrap(async (req, res)=>{
     let id = req.params.id;
-    console.log(id)
     let rest = await Resturant
     .findById(id)
     .populate("reviews")
     .populate("owner");
     let items = await Item.find({resturant: id})
-    console.log(items)
-    console.log(rest)
     res.render("show.ejs",  { rest, items})
 }))
 
 app.get("/filter", asyncWrap(async (req, res)=>{
     category = req.query.Category
     rating = req.query.rating
-    console.log("category:", category)
-    console.log("rating: ",  rating)
 
     let resturant;
     // let resturants = await Resturant.find({Category: category});
@@ -112,21 +106,18 @@ app.get("/filter", asyncWrap(async (req, res)=>{
      resturants = await Resturant.find({rating : {$gt : rating}});
   }
 
-    console.log(resturants)
     res.render("resturants.ejs", {resturants, category, rating})
 }))
 
 app.get("/search", asyncWrap(async (req, res)=>{
     let location = req.query.location;  
   let resturants = await Resturant.find({location: location});
-    console.log(resturants)
     res.render("search.ejs", {location , resturants})
 }))
 
 app.post("/show/:id/review", asyncWrap(async(req, res)=>{
   let review = req.body.review;
   let id = req.params.id;
-  console.log(id)
   let resturant = await Resturant.findById(id)
 
   let newReview = new Review(review)
@@ -145,12 +136,11 @@ app.post("/show/:id/review", asyncWrap(async(req, res)=>{
     }
   }
    avg = total/resturant.reviews.length
-   console.log(avg)
+
    avg = avg.toFixed(1)
    resturant.rating = avg
    await resturant.save()
-   
-  console.log("REview accepted")
+
   req.flash("success", "Thanks! for your review")
   res.redirect(`/show/${id}`)
 }))
@@ -168,7 +158,6 @@ app.post("/signup",saveRedirectUrl,  async(req, res)=>{
 
         if (result.score >= 2) { // 0=weak, 4=strong
             let registeredUser = await User.register(newUser, password);
-            console.log(registeredUser);
             
             req.login(registeredUser, (err) => {
                 if (err) {
@@ -181,7 +170,6 @@ app.post("/signup",saveRedirectUrl,  async(req, res)=>{
                 res.redirect(redirectUrl);
             })} 
             else {
-            console.log("❌ Weak password");
             req.flash("error", "Weak Password")
             res.redirect("/signup")
         }
@@ -225,17 +213,17 @@ app.get("/logout",saveReturnTo,  saveRedirectUrl, (req, res, next) => {
 
   app.get("/show/:id/edit", async (req, res) => {
     let id = req.params.id;
-    console.log(id)
+    
     let rest = await Resturant.findById(id)
-    console.log(rest)
+    
     res.render("edit.ejs", {rest});
   })
 
   app.put("/show/:id/edit", async (req, res)=>{
     let resturant = req.body.resturant;
-    console.log(resturant)
+    
     let id = req.params.id;
-    console.log(id)
+    
     let rest = await Resturant.findById(id)
     
 
@@ -258,7 +246,8 @@ app.get("/demouser", async(req, res)=>{
 })
 app.get("/getuser", ((req, res)=>{
   
-  console.log(req.user)
+
+  res.redirect("/")
 }))
 
 
